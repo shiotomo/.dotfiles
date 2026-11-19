@@ -35,9 +35,9 @@ gui:
       - '#cbccc6'
 git:
   # git-delta をページャーとして使用する設定
-  pagers:
+  diffRenderers:
     - colorArg: always
-      pager: delta --dark --paging=never --line-numbers --syntax-theme="Ayu Mirage"
+      command: delta --dark --paging=never --line-numbers --syntax-theme="Ayu Mirage"
 # 外部ツール（Neovim）との連携カスタムキーバインド
 customCommands:
   # ファイル一覧画面で 'D' キーを押すと Neovim 内で diffview.nvim が起動

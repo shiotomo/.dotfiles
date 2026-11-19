@@ -2,6 +2,9 @@ local wezterm = require("wezterm")
 
 local config = {}
 
+-- ビープ音を無効化
+config.audible_bell = "Disabled"
+
 if wezterm.config_builder then
 	config = wezterm.config_builder()
 end
@@ -143,5 +146,52 @@ config.keys = {
 		action = act.ActivatePaneDirection("Down"),
 	},
 }
+
+-- 通常のマウス操作を有効化
+config.disable_default_mouse_bindings = false
+
+-- Shift + ドラッグでも選択可能
+config.bypass_mouse_reporting_modifiers = "SHIFT"
+
+-- アプリケーションがマウスを使用していても選択できるようにする
+config.mouse_bindings = {
+  {
+    event = { Down = { streak = 1, button = "Left" } },
+    mods = "NONE",
+    mouse_reporting = true,
+    action = act.SelectTextAtMouseCursor("Cell"),
+  },
+  {
+    event = { Drag = { streak = 1, button = "Left" } },
+    mods = "NONE",
+    mouse_reporting = true,
+    action = act.ExtendSelectionToMouseCursor("Cell"),
+  },
+  {
+    event = { Up = { streak = 1, button = "Left" } },
+    mods = "NONE",
+    mouse_reporting = true,
+    action = act.CompleteSelection("Clipboard"),
+  },
+}
+
+-- 右クリックでコピー
+for _, reporting in ipairs({ false, true }) do
+  -- 右ボタンを押した瞬間は何もしない
+  table.insert(config.mouse_bindings, {
+    event = { Down = { streak = 1, button = "Right" } },
+    mods = "NONE",
+    mouse_reporting = reporting,
+    action = act.Nop,
+  })
+
+  -- 右ボタンを離したときにコピー
+  table.insert(config.mouse_bindings, {
+    event = { Up = { streak = 1, button = "Right" } },
+    mods = "NONE",
+    mouse_reporting = reporting,
+    action = act.CopyTo("Clipboard"),
+  })
+end
 
 return config
