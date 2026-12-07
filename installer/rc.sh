@@ -15,6 +15,8 @@ mkdir -p ~/.config/nvim
 mkdir -p ~/.config/zsh
 mkdir -p ~/.config/git
 mkdir -p ~/.config/lazygit
+mise_config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/mise"
+mkdir -p "$mise_config_dir"
 
 # Set .dotfiles symbolic link
 ln -s ~/.dotfiles/zsh/zshrc ~/.zshrc
@@ -33,6 +35,9 @@ ln -s ~/.dotfiles/git/tigrc ~/.tigrc
 ln -s ~/.dotfiles/git/delta/config ~/.config/git/config
 ln -s ~/.dotfiles/git/lazygit/config.yml ~/.config/lazygit/config.yml
 ln -s ~/.dotfiles/wezterm/wezterm.lua ~/.wezterm.lua
+if [[ ! -e "$mise_config_dir/config.toml" && ! -L "$mise_config_dir/config.toml" ]]; then
+  ln -s ~/.dotfiles/mise.toml "$mise_config_dir/config.toml"
+fi
 
 # # Vim setting
 # mkdir ~/.dotfiles/vim/bundle

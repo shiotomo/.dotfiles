@@ -1,0 +1,7 @@
+[tools]
+codex = "latest"
+go = "latest"
+neovim = "latest"
+node = "26.14.0"
+python = "latest"
+tree-sitter = "latest"
