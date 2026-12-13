@@ -1,7 +1,16 @@
 return {
   'sindrets/diffview.nvim',
-  lazy = true,
-  event = "UIEnter",
-  config = function ()
-  end
+  cmd = {
+    "DiffviewOpen",
+    "DiffviewClose",
+    "DiffviewFileHistory",
+    "DiffviewFocusFiles",
+    "DiffviewToggleFiles",
+    "DiffviewRefresh",
+    "DiffviewLog",
+  },
+  init = function()
+    vim.cmd("command! ReviewOpen DiffviewOpen")
+    vim.cmd("command! ReviewClose DiffviewClose")
+  end,
 }

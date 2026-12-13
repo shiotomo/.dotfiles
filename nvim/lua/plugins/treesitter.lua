@@ -1,7 +1,7 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
 	branch = "main",
-	event = { "BufReadPre", "BufNewFile" },
+	lazy = false,
 	build = ":TSUpdate",
 	config = function()
 		local ts = require("nvim-treesitter")
@@ -17,7 +17,7 @@ return {
 			"go",
 			"gomod",
 			"gosum",
-			"gowok",
+			"gowork",
 			"hcl",
 			"java",
 			"javascript",
@@ -40,24 +40,14 @@ return {
 			"vimdoc",
 		})
 
-		vim.api.nvim_create_autocmd({ "FileType", "BufRead", "BufNewFile" }, {
-			pattern = "*",
+		vim.api.nvim_create_autocmd("FileType", {
+			group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
 			callback = function(args)
-				local lang = vim.bo[args.buf].filetype
-
-				-- 1. 言語名が空、または特定のプラグインのバッファ（noiceやnotifyなど）はスキップ
-				if lang == "" or lang == "noice" or lang == "notify" then
-					return
+				local lang = vim.treesitter.language.get_lang(args.match)
+				if lang and args.match ~= "noice" and args.match ~= "notify"
+					and vim.treesitter.language.add(lang) then
+					vim.treesitter.start(args.buf, lang)
 				end
-
-				-- 2. 念のため Neovim がその言語のパーサーを認識しているか安全にチェック
-				local has_parser = pcall(vim.treesitter.get_string_parser, "", lang)
-				if not has_parser then
-					return -- パーサーがなければ何もしない（フォールバック）
-				end
-
-				-- 3. 安全に Tree-sitter を開始する
-				pcall(vim.treesitter.start, args.buf, lang)
 			end,
 		})
 	end,

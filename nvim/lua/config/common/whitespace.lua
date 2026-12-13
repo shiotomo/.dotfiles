@@ -9,35 +9,39 @@ vim.api.nvim_set_hl(0, "TrailingSpace", {
   bg = "#dfc898", -- 好きな色に変更OK
 })
 
--- namespace（match管理用）
-local ns = vim.api.nvim_create_namespace("trailing_space_ns")
-
--- ハイライト関数
-local function highlight_trailing_space()
-  -- 既存のハイライト削除
-  vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
-
-  -- Insert中は表示しない
-  if vim.fn.mode() == "i" then
-    return
+local function update_trailing_space(visible)
+  local found = false
+  for _, match in ipairs(vim.fn.getmatches()) do
+    if match.group == "TrailingSpace" then
+      if not visible or found then
+        vim.fn.matchdelete(match.id)
+      else
+        found = true
+      end
+    end
   end
 
-  -- スペースのみ（タブ除外）
-  vim.fn.matchadd("TrailingSpace", [[ \+$]])
+  if visible and not found then
+    vim.fn.matchadd("TrailingSpace", [[ \+$]])
+  end
 end
 
 -- イベント登録
-vim.api.nvim_create_autocmd({ "BufEnter", "InsertLeave", "TextChanged" }, {
+vim.api.nvim_create_autocmd({ "WinEnter", "InsertLeave" }, {
   group = group,
-  callback = highlight_trailing_space,
+  callback = function()
+    update_trailing_space(true)
+  end,
 })
 
 vim.api.nvim_create_autocmd("InsertEnter", {
   group = group,
   callback = function()
-    vim.cmd("match none")
+    update_trailing_space(false)
   end,
 })
+
+update_trailing_space(true)
 
 -- =========================
 -- 保存時にスペースだけ削除
@@ -56,7 +60,6 @@ vim.api.nvim_create_autocmd("InsertEnter", {
 --   end,
 -- })
 
-        
 -- =====================================
 -- :FixWhiteSpace
 -- ・行末の「スペースのみ」を削除（タブは残す）
@@ -69,7 +72,7 @@ vim.api.nvim_create_user_command("FixWhiteSpace", function(opts)
 
   -- 範囲指定対応（visualや:10,20FixWhiteSpace）
   local range = ""
-  if opts.range == 2 then
+  if opts.range > 0 then
     range = string.format("%d,%d", opts.line1, opts.line2)
   else
     range = "%"

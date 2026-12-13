@@ -6,8 +6,13 @@ return {
     dependencies = {
       'nvim-lua/plenary.nvim'
     },
-    lazy = true,
-    event = "UIEnter",
+    cmd = "Telescope",
+    keys = {
+      { '<leader>ff', '<cmd>Telescope find_files<CR>' },
+      { '<leader>fg', '<cmd>Telescope live_grep<CR>' },
+      { '<leader>fb', '<cmd>Telescope buffers<CR>' },
+      { '<leader>fh', '<cmd>Telescope help_tags<CR>' },
+    },
     config = function()
       -- telescope
       require('telescope').setup {
@@ -42,11 +47,6 @@ return {
           -- please take a look at the readme of the extension you want to configure
         }
       }
-      local builtin = require('telescope.builtin')
-      vim.keymap.set('n', '<leader>ff', builtin.find_files, {})
-      vim.keymap.set('n', '<leader>fg', builtin.live_grep, {})
-      vim.keymap.set('n', '<leader>fb', builtin.buffers, {})
-      vim.keymap.set('n', '<leader>fh', builtin.help_tags, {})
     end
   },
   -- {

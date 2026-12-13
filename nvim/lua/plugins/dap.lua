@@ -164,10 +164,6 @@ return {
   {
     'nvim-telescope/telescope-dap.nvim',
     lazy = true,
-    event = "UIEnter",
-    config = function ()
-      require('telescope').load_extension('dap')
-    end
   },
   {
     'nvim-neotest/nvim-nio'

@@ -52,19 +52,6 @@ return {
     end
   },
   {
-    'sindrets/diffview.nvim',
-    lazy = true,
-    event = "UIEnter",
-    config = function()
-      -- vim.keymap.set('n', '<leader>r', '<cmd>DiffviewOpen<CR>')
-      -- vim.keymap.set('n', '<leader>d', '<cmd>DiffviewClose<CR>')
-
-      vim.cmd("command! ReviewOpen DiffviewOpen")
-      vim.cmd("command! ReviewClose DiffviewClose")
-
-    end
-  },
-  {
     'itchyny/vim-gitbranch',
     lazy = true,
     event = "UIEnter",

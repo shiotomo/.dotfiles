@@ -1,3 +1,19 @@
+local servers = {
+	"bashls",
+	"clangd",
+	"cssls",
+	"docker_compose_language_service",
+	"dockerls",
+	"gopls",
+	"html",
+	"jsonls",
+	"jsonnet_ls",
+	"kotlin_lsp",
+	"marksman",
+	"ts_ls",
+	"lua_ls",
+}
+
 return {
 	{
 		"mason-org/mason.nvim",
@@ -13,8 +29,6 @@ return {
 		},
 
 		config = function()
-			vim.cmd("filetype plugin indent on")
-
 			-- diagnostics
 			vim.diagnostic.config({
 				virtual_text = false,
@@ -32,38 +46,18 @@ return {
 			------------------------------------------------------------------
 			-- common servers
 			------------------------------------------------------------------
-			local servers = {
-				"bashls",
-				"clangd",
-				"cssls",
-				"docker_compose_language_service",
-				"dockerls",
-				"gopls",
-				"html",
-				"jsonls",
-				"jsonnet_ls",
-				"kotlin_lsp",
-				"marksman",
-				"ts_ls",
-				-- 'java_language_server',
-			}
 
 			for _, server in ipairs(servers) do
 				vim.lsp.config(server, {
 					capabilities = capabilities,
 					on_attach = on_attach,
 				})
-
-				vim.lsp.enable(server)
 			end
 
 			------------------------------------------------------------------
 			-- lua_ls
 			------------------------------------------------------------------
 			vim.lsp.config("lua_ls", {
-				capabilities = capabilities,
-				on_attach = on_attach,
-
 				settings = {
 					Lua = {
 						completion = {
@@ -73,15 +67,17 @@ return {
 				},
 			})
 
-			vim.lsp.enable("lua_ls")
+			vim.lsp.enable(servers)
 		end,
 	},
 
 	{
 		"mason-org/mason-lspconfig.nvim",
+		dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
 
 		config = function()
 			require("mason-lspconfig").setup({
+				automatic_enable = { exclude = servers },
 				ensure_installed = {
 					"bashls",
 					"biome",
@@ -230,9 +226,9 @@ return {
 				})
 			end)
 
-			vim.keymap.set("n", "gd", require("telescope.builtin").lsp_definitions, { silent = true })
+			vim.keymap.set("n", "gd", "<cmd>Telescope lsp_definitions<CR>", { silent = true })
 
-			vim.keymap.set("n", "gr", require("telescope.builtin").lsp_references, { silent = true })
+			vim.keymap.set("n", "gr", "<cmd>Telescope lsp_references<CR>", { silent = true })
 
 			vim.keymap.set("n", "gD", function()
 				require("telescope.builtin").lsp_definitions({
