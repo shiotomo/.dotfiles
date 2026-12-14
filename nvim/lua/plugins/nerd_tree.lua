@@ -10,7 +10,7 @@ return {
   end,
   init = function ()
     vim.api.nvim_create_autocmd({"BufEnter"}, {
-      pattern = "",
+      pattern = "*",
       callback = function ()
         if vim.fn.isdirectory(vim.fn.expand("%d")) == 1 then
           vim.fn.execute("NERDTree " .. vim.fn.expand("%"))
