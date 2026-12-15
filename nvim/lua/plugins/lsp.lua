@@ -1,3 +1,6 @@
+local uname = vim.uv.os_uname()
+local is_linux_arm64 = uname.sysname == "Linux" and (uname.machine == "aarch64" or uname.machine == "arm64")
+
 return {
 	{
 		"mason-org/mason.nvim",
@@ -24,6 +27,13 @@ return {
 			})
 
 			local capabilities = require("blink.cmp").get_lsp_capabilities()
+
+			if is_linux_arm64 then
+				vim.lsp.config("clangd", { cmd = { "/usr/bin/clangd" } })
+				vim.lsp.config("kotlin_lsp", {
+					cmd = { vim.fn.expand("~/.local/opt/kotlin-lsp/bin/intellij-server"), "--stdio" },
+				})
+			end
 
 			local on_attach = function(_, bufnr)
 				vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
@@ -81,24 +91,27 @@ return {
 		"mason-org/mason-lspconfig.nvim",
 
 		config = function()
+			local ensure_installed = {
+				"bashls",
+				"biome",
+				"cssls",
+				"docker_compose_language_service",
+				"dockerls",
+				"gopls",
+				"html",
+				"jsonls",
+				"jsonnet_ls",
+				"lua_ls",
+				"marksman",
+				"ts_ls",
+				-- 'java_language_server',
+			}
+			if not is_linux_arm64 then
+				vim.list_extend(ensure_installed, { "clangd", "kotlin_lsp" })
+			end
+
 			require("mason-lspconfig").setup({
-				ensure_installed = {
-					"bashls",
-					"biome",
-					"clangd",
-					"cssls",
-					"docker_compose_language_service",
-					"dockerls",
-					"gopls",
-					"html",
-					"jsonls",
-					"jsonnet_ls",
-					"kotlin_lsp",
-					"lua_ls",
-					"marksman",
-					"ts_ls",
-					-- 'java_language_server',
-				},
+				ensure_installed = ensure_installed,
 			})
 		end,
 	},
