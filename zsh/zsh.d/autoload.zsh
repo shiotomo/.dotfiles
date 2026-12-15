@@ -5,13 +5,14 @@ _zshrc_init_completion() {
   emulate -L zsh
   setopt extendedglob
   local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+  cache=${cache:a}
   local dump=$cache/compdump-${OSTYPE}-${MACHTYPE}-${ZSH_VERSION}
   local -a inputs
   local input stamp content temporary directory status_code
   local -i changed=0
   local -A info
 
-  if [[ ! -d $cache ]] && ! (umask 077; command mkdir -p -- "$cache"); then
+  if [[ ! -d $cache ]] && ! (umask 077; command mkdir -p "$cache"); then
     compinit -D
     return
   fi
@@ -75,14 +76,14 @@ _zshrc_init_completion() {
   status_code=$?
   if (( status_code == 0 )); then
     if [[ -s $temporary/dump ]] && printf '%s\n' "$stamp" >> "$temporary/dump"; then
-      command chmod 600 -- "$temporary/dump" &&
+      command chmod 600 "$temporary/dump" &&
         command touch -r "$temporary/before" "$temporary/dump" &&
-        command mv -f -- "$temporary/dump" "$dump"
+        command mv -f "$temporary/dump" "$dump"
     fi
     _comp_dumpfile=$dump
   fi
-  command rm -f -- "$temporary/dump" "$temporary/before"
-  command rmdir -- "$temporary"
+  command rm -f "$temporary/dump" "$temporary/before"
+  command rmdir "$temporary"
   return $status_code
 }
 

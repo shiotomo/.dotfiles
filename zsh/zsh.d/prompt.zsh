@@ -1,3 +1,4 @@
+autoload -Uz vcs_info colors
 precmd() { vcs_info }
 
 PROMPT='%F{#4db8b2}[%n@%m:%f%F{#dfc898}%~%f%F{#4db8b2}]%f%F{#e8dcc8}[%D %*]%f
