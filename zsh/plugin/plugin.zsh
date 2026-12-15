@@ -1,4 +1,4 @@
-### Added by Zinit's installer
+### Zinitのインストーラーが追加した設定
 if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
     print -P "%F{33} %F{220}Installing %F{33}ZDHARMA-CONTINUUM%F{220} Initiative Plugin Manager (%F{33}zdharma-continuum/zinit%F{220})…%f"
     command mkdir -p "$HOME/.local/share/zinit" && command chmod g-rwX "$HOME/.local/share/zinit"
@@ -7,12 +7,17 @@ if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
         print -P "%F{160} The clone has failed.%f%b"
 fi
 
+[[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_zinit_start=$EPOCHREALTIME
 source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
+if [[ -n ${ZSHRC_PROFILE-} ]]; then
+  _zshrc_profile_report "Zinit core" "$_zshrc_profile_zinit_start"
+  unset _zshrc_profile_zinit_start
+fi
 autoload -Uz _zinit
 (( ${+_comps} )) && _comps[zinit]=_zinit
 
-# Load a few important annexes, without Turbo
-# (this is currently required for annexes)
+# 必要なZinit拡張をTurboモードなしで読み込む
+# (拡張の読み込みに必要な設定)
 zinit light-mode for \
     zdharma-continuum/zinit-annex-as-monitor \
     zdharma-continuum/zinit-annex-bin-gem-node \
@@ -23,5 +28,5 @@ zinit ice lucid; zinit light "zsh-users/zsh-syntax-highlighting"
 zinit light "zsh-users/zsh-autosuggestions"
 zinit light "momo-lab/zsh-abbrev-alias"
 
-### End of Zinit's installer chunk
+### Zinitのインストーラーが追加した設定はここまで
 

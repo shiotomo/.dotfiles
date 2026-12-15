@@ -13,27 +13,56 @@
 #   ######    ##############    ##  ########     ######    ######  ############          ########
 #     ##
 
-# zsh profile用
-if [ "$ZSHRC_PROFILE" != "" ]; then
-  zmodload zsh/zprof && zprof > /dev/null
+# 読み込む設定の変数スコープを維持するため、sourceは関数の外で実行する。
+if [[ -n ${ZSHRC_PROFILE-} ]]; then
+  zmodload zsh/zprof
+  zmodload zsh/datetime
+  _zshrc_profile_report() {
+    printf 'zshrc %8.2f ms %s\n' "$(( (EPOCHREALTIME - $2) * 1000 ))" "$1" >&2
+  }
 fi
 
 # === plugin のファイル読み込み ===
 PLUGIN_HOME="${HOME}/.dotfiles/zsh/plugin"
-for config_file ($PLUGIN_HOME/*.zsh(N)) source $config_file
+for config_file ($PLUGIN_HOME/*.zsh(N)); do
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_file_start=$EPOCHREALTIME
+  source "$config_file"
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_report "${config_file:h:t}/${config_file:t}" "$_zshrc_profile_file_start"
+done
 
 
 # === zsh.d のファイル読み込み ===
 ZSHD_HOME="${HOME}/.dotfiles/zsh/zsh.d"
-for config_file ($ZSHD_HOME/*.zsh(N)) source $config_file
+for config_file ($ZSHD_HOME/*.zsh(N)); do
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_file_start=$EPOCHREALTIME
+  source "$config_file"
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_report "${config_file:h:t}/${config_file:t}" "$_zshrc_profile_file_start"
+done
 
 # === fzfの設定 ===
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+if [[ -f ~/.fzf.zsh ]]; then
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_file_start=$EPOCHREALTIME
+  source ~/.fzf.zsh
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_report 'fzf (~/.fzf.zsh)' "$_zshrc_profile_file_start"
+fi
 
 # === extensionのファイル読み込み ===
 EXTENSION_HOME="${HOME}/.dotfiles/zsh/extension"
-for config_file ($EXTENSION_HOME/*.zsh(N)) source $config_file
+for config_file ($EXTENSION_HOME/*.zsh(N)); do
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_file_start=$EPOCHREALTIME
+  source "$config_file"
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_report "${config_file:h:t}/${config_file:t}" "$_zshrc_profile_file_start"
+done
 
 # === functionのファイル読み込み ===
 FUNCTION_HOME="${HOME}/.dotfiles/zsh/function"
-for config_file ($FUNCTION_HOME/*.zsh(N)) source $config_file
+for config_file ($FUNCTION_HOME/*.zsh(N)); do
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_file_start=$EPOCHREALTIME
+  source "$config_file"
+  [[ -n ${ZSHRC_PROFILE-} ]] && _zshrc_profile_report "${config_file:h:t}/${config_file:t}" "$_zshrc_profile_file_start"
+done
+
+if [[ -n ${ZSHRC_PROFILE-} ]]; then
+  unset _zshrc_profile_file_start
+  unfunction _zshrc_profile_report
+fi

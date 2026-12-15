@@ -1,5 +1,6 @@
 export LANG=ja_JP.UTF-8
 export LSCOLORS=bxfxcxdxbxegedabagacad
+typeset -gU path
 export PATH="$HOME/bin:$PATH"
 export PATH="$PATH:/usr/local/share/git-core/contrib/diff-highlight"
 export PATH="$PATH:/usr/local/bin"
